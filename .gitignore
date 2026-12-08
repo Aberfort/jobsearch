@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.uv/
+
+# Environment & Secrets
+.env
+
+# Runtime Data & Outputs
+data/jobs.db
+data/jobs.db-*
+data/browser_profile/
+output/*.pdf
+output/*.html
+!output/.gitkeep
+
+# macOS
+.DS_Store

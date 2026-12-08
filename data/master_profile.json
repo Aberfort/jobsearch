@@ -1,0 +1,88 @@
+{
+  "immutable_history": {
+    "full_name": "Ім'я Прізвище",
+    "location": "Полтава, Україна (готовий до віддаленої роботи / релокації)",
+    "email": "your.email@example.com",
+    "phone": "+380 XX XXX XX XX",
+    "links": {
+      "github": "https://github.com/username",
+      "linkedin": "https://www.linkedin.com/in/username/"
+    },
+    "work_experience": [
+      {
+        "company": "Назва компанії або ФОП",
+        "role": "WordPress / PHP Developer",
+        "start_date": "2021-03",
+        "end_date": "Present",
+        "location": "Remote / Полтава",
+        "verified_highlights": [
+          "Розробка та підтримка вебпроєктів на PHP 8+, WordPress (custom themes/plugins, WooCommerce).",
+          "Інтеграція зовнішніх сервісів, CRM/ERP та платіжних шлюзів через REST API та Webhooks.",
+          "Проєктування та оптимізація SQL-запитів (MySQL/MariaDB), налаштування кешування та резервного копіювання.",
+          "Адміністрування Linux-серверів (Nginx/Apache, SSH, Docker), діагностика збоїв і мережевих підключень."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "Навчальний заклад",
+        "degree": "Бакалавр / Магістр (спеціальність)",
+        "start_year": 2016,
+        "end_year": 2020
+      }
+    ],
+    "languages": [
+      {
+        "language": "Українська",
+        "level": "Рідна"
+      },
+      {
+        "language": "Англійська",
+        "level": "Intermediate (B1) — технічна документація"
+      }
+    ]
+  },
+  "skill_pool": {
+    "backend_and_web": [
+      "PHP 8+",
+      "WordPress",
+      "WooCommerce",
+      "REST API",
+      "SQL / MySQL / PostgreSQL / MariaDB",
+      "HTML5 / CSS3",
+      "JavaScript"
+    ],
+    "infrastructure_and_networking": [
+      "Linux (Ubuntu/Debian, CLI, SSH)",
+      "Docker / Docker Compose",
+      "Nginx / Apache",
+      "LAN / Wi-Fi, TCP/IP, DNS, DHCP, VPN",
+      "MikroTik / мережеве обладнання",
+      "Git"
+    ],
+    "operations_and_tools": [
+      "Інтеграція CRM / ERP систем",
+      "Excel / Google Sheets / CSV",
+      "Апаратна та програмна діагностика ПК",
+      "Технічна документація"
+    ]
+  },
+  "preferences": {
+    "target_roles": [
+      "PHP / WordPress Developer",
+      "Backend / Integration Engineer",
+      "System / Network Administrator",
+      "Technical Support Engineer"
+    ],
+    "excluded_keywords": [
+      "казино",
+      "gambling",
+      "forex",
+      "крипто-скам"
+    ],
+    "preferred_languages": [
+      "uk",
+      "en"
+    ]
+  }
+}
