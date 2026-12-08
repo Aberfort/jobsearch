@@ -1,116 +1,275 @@
+{% set step_order = {
+  'DISCOVERED': 1,
+  'SCORED': 2,
+  'TAILORED': 3,
+  'APPROVED': 4,
+  'ASSISTED_OPEN': 5,
+  'APPLIED': 5,
+  'FILTERED_OUT': 0
+} %}
+{% set cur_step = step_order.get(job.status, 1) %}
+
 {% if error_message %}
-<div class="error-box">{{ error_message }}</div>
+<div class="alert alert-error">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  <span>{{ error_message }}</span>
+</div>
 {% endif %}
 
 {% if apply_message %}
-<div class="banner">
-  {{ apply_message }}
-  {% if screenshot_filename %}
-    · <a href="/files/{{ screenshot_filename }}" target="_blank">View screenshot</a>
-  {% endif %}
+<div class="alert alert-success">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:1px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  <span>
+    {{ apply_message }}
+    {% if screenshot_filename %}
+      &middot; <a href="/files/{{ screenshot_filename }}" target="_blank" style="font-weight:600;">View screenshot</a>
+    {% endif %}
+  </span>
 </div>
 {% endif %}
 
-<div style="display:flex; justify-content:space-between; align-items:start; gap:10px; margin-bottom:10px;">
-  <div>
-    <h2 style="margin:0 0 4px 0; font-size:17px;">{{ job.title }}</h2>
-    <div class="job-meta">
-      <strong>{{ job.company }}</strong> · {{ job.source }} · {{ job.location }}
-      {% if job.salary %} · {{ job.salary }}{% endif %}
-      · <a href="{{ job.url }}" target="_blank" rel="noopener">Open original</a>
+<div class="inspector-header">
+  <div class="inspector-title-row">
+    <h2 class="inspector-title">{{ job.title }}</h2>
+    <span class="badge badge-{{ job.status }}">{{ job.status }}</span>
+  </div>
+
+  <div class="inspector-meta">
+    <strong style="color:var(--text-primary);">{{ job.company }}</strong>
+    <span class="source-chip">{{ job.source }}</span>
+    {% if job.location %}<span>{{ job.location }}</span>{% endif %}
+    {% if job.salary %}<span class="salary-chip">{{ job.salary }}</span>{% endif %}
+    <a href="{{ job.url }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:4px; font-weight:600;">
+      <span>Original</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    </a>
+  </div>
+
+  <!-- 5-Stage Lifecycle Stepper -->
+  {% set stages = [(1, 'Discovered'), (2, 'Scored'), (3, 'Tailored'), (4, 'Approved'), (5, 'Applied')] %}
+  <div class="stepper" aria-label="Job Lifecycle Progress">
+    {% for idx, label in stages %}
+      {% if job.status == 'FILTERED_OUT' %}
+        {% set st_cls = 'rejected' if idx == 1 else '' %}
+      {% elif idx < cur_step or (idx == 5 and job.status == 'APPLIED') %}
+        {% set st_cls = 'done' %}
+      {% elif idx == cur_step %}
+        {% set st_cls = 'current' %}
+      {% else %}
+        {% set st_cls = '' %}
+      {% endif %}
+      <div class="step-node {{ st_cls }}">
+        <div class="step-bar"></div>
+        <span class="step-label">{{ label }}</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Action Toolbar -->
+  <div class="action-bar">
+    <button class="btn btn-primary btn-sm"
+            type="button"
+            hx-post="/jobs/{{ job.id }}/process"
+            hx-target="#job-detail-container"
+            hx-swap="innerHTML">
+      <span class="htmx-indicator"></span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Score &amp; Tailor (Ollama)</span>
+    </button>
+
+    <button class="btn btn-secondary btn-sm"
+            type="button"
+            hx-post="/jobs/{{ job.id }}/process?mock=true"
+            hx-target="#job-detail-container"
+            hx-swap="innerHTML">
+      <span class="htmx-indicator"></span>
+      <span>Mock Tailor</span>
+    </button>
+
+    <button class="btn btn-soft-emerald btn-sm"
+            type="button"
+            hx-post="/jobs/{{ job.id }}/approve"
+            hx-target="#job-detail-container"
+            hx-swap="innerHTML">
+      <span class="htmx-indicator"></span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+      <span>Approve</span>
+    </button>
+
+    <button class="btn btn-soft-accent btn-sm"
+            type="button"
+            hx-post="/jobs/{{ job.id }}/apply?dry_run=true"
+            hx-target="#job-detail-container"
+            hx-swap="innerHTML">
+      <span class="htmx-indicator"></span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/></svg>
+      <span>Assisted Apply (Dry-Run)</span>
+    </button>
+
+    <button class="btn btn-emerald btn-sm"
+            type="button"
+            hx-post="/jobs/{{ job.id }}/apply?dry_run=false"
+            hx-confirm="Submit this application automatically via Playwright?"
+            hx-target="#job-detail-container"
+            hx-swap="innerHTML">
+      <span class="htmx-indicator"></span>
+      <span>Auto-Submit</span>
+    </button>
+
+    <button class="btn btn-ghost-danger btn-sm"
+            type="button"
+            hx-post="/jobs/{{ job.id }}/reject"
+            hx-target="#job-detail-container"
+            hx-swap="innerHTML">
+      <span class="htmx-indicator"></span>
+      <span>Reject</span>
+    </button>
+  </div>
+</div>
+
+<!-- Workbench Sub-Tabs -->
+<div class="tabs-bar" role="tablist">
+  <button class="tab-btn active" type="button" role="tab" onclick="switchDetailTab('overview', this)">
+    Overview &amp; Match
+  </button>
+  <button class="tab-btn" type="button" role="tab" onclick="switchDetailTab('cv', this)">
+    <span>Tailored CV (PDF)</span>
+    {% if pdf_filename %}<span class="status-dot dot-APPLIED"></span>{% endif %}
+  </button>
+  <button class="tab-btn" type="button" role="tab" onclick="switchDetailTab('cover', this)">
+    <span>Cover Letter</span>
+    {% if job.cover_letter %}<span class="status-dot dot-APPLIED"></span>{% endif %}
+  </button>
+</div>
+
+<!-- TAB 1: Overview & AI Match -->
+<div class="tab-panel active" data-tab-panel="overview">
+  {% if job.filter_reason %}
+  <div class="alert alert-error" style="margin:0 0 16px 0;">
+    <strong>Filtered out:</strong> {{ job.filter_reason }}
+  </div>
+  {% endif %}
+
+  {% if job.match_score is not none %}
+  {% set circ = 175.93 %}
+  {% set offset = circ * (1 - (job.match_score / 100.0)) %}
+  {% set gauge_cls = 'high' if job.match_score >= 80 else ('low' if job.match_score < 65 else '') %}
+  <div class="match-hero">
+    <div class="score-gauge">
+      <svg viewBox="0 0 68 68">
+        <circle class="score-gauge-bg" cx="34" cy="34" r="28"></circle>
+        <circle class="score-gauge-fill {{ gauge_cls }}"
+                cx="34" cy="34" r="28"
+                stroke-dasharray="{{ '%.2f'|format(circ) }}"
+                stroke-dashoffset="{{ '%.2f'|format(offset) }}"></circle>
+      </svg>
+      <div class="score-gauge-text">{{ job.match_score }}</div>
+    </div>
+
+    <div class="match-summary">
+      {% if job.reasoning %}
+      <p class="match-reasoning">{{ job.reasoning }}</p>
+      {% endif %}
+      <div class="vector-meta">
+        <span>Match Score: <strong class="mono">{{ job.match_score }}/100</strong></span>
+        {% if job.vector_similarity is not none %}
+        <span>&middot; Vector Similarity: <strong class="mono">{{ "%.3f"|format(job.vector_similarity) }}</strong></span>
+        {% endif %}
+      </div>
     </div>
   </div>
-  <span class="badge badge-{{ job.status }}">{{ job.status }}</span>
-</div>
-
-<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-  <button class="btn btn-primary btn-sm"
-          hx-post="/jobs/{{ job.id }}/process"
-          hx-target="#job-detail-container"
-          hx-swap="innerHTML">
-    Score &amp; Tailor (Ollama)
-  </button>
-  <button class="btn btn-light btn-sm"
-          hx-post="/jobs/{{ job.id }}/process?mock=true"
-          hx-target="#job-detail-container"
-          hx-swap="innerHTML">
-    Score &amp; Tailor (Mock)
-  </button>
-  <button class="btn btn-success btn-sm"
-          hx-post="/jobs/{{ job.id }}/approve"
-          hx-target="#job-detail-container"
-          hx-swap="innerHTML">
-    Approve
-  </button>
-  <button class="btn btn-primary btn-sm"
-          hx-post="/jobs/{{ job.id }}/apply?dry_run=true"
-          hx-target="#job-detail-container"
-          hx-swap="innerHTML">
-    Assisted Apply (Dry-Run)
-  </button>
-  <button class="btn btn-success btn-sm"
-          hx-post="/jobs/{{ job.id }}/apply?dry_run=false"
-          hx-confirm="Submit this application automatically via Playwright?"
-          hx-target="#job-detail-container"
-          hx-swap="innerHTML">
-    Auto-Submit Apply
-  </button>
-  <button class="btn btn-danger btn-sm"
-          hx-post="/jobs/{{ job.id }}/reject"
-          hx-target="#job-detail-container"
-          hx-swap="innerHTML">
-    Reject
-  </button>
-</div>
-
-{% if job.filter_reason %}
-<div class="error-box"><strong>Filtered out:</strong> {{ job.filter_reason }}</div>
-{% endif %}
-
-{% if job.match_score is not none %}
-<div style="margin-bottom:12px;">
-  <strong>Match Score:</strong> {{ job.match_score }}/100
-  {% if job.vector_similarity is not none %}
-    · <span class="job-meta">Vector similarity: {{ "%.3f"|format(job.vector_similarity) }}</span>
   {% endif %}
-  {% if job.reasoning %}
-    <p style="margin:6px 0; font-size:13px;">{{ job.reasoning }}</p>
-  {% endif %}
+
   {% if job.matched_skills %}
-    <div style="margin-top:6px;">
-      <strong style="font-size:12px;">Matched Skills:</strong><br/>
-      {% for s in job.matched_skills %}<span class="pill">{{ s }}</span>{% endfor %}
+  <div class="section-block">
+    <h3 class="section-heading">Verified Matched Skills</h3>
+    <div class="chip-group">
+      {% for s in job.matched_skills %}
+      <span class="skill-chip matched">&#10003; {{ s }}</span>
+      {% endfor %}
     </div>
+  </div>
   {% endif %}
-  {% if job.missing_skills %}
-    <div style="margin-top:6px;">
-      <strong style="font-size:12px;">Missing Skills:</strong><br/>
-      {% for s in job.missing_skills %}<span class="pill" style="background:#fef2f2; border-color:#fecaca;">{{ s }}</span>{% endfor %}
-    </div>
-  {% endif %}
-</div>
-{% endif %}
 
-{% if pdf_filename %}
-<div style="margin-bottom:12px;">
-  <a class="btn btn-primary btn-sm" href="/files/{{ pdf_filename }}" target="_blank">Open Tailored CV (PDF)</a>
-  {% if cover_filename %}
-  <a class="btn btn-light btn-sm" href="/files/{{ cover_filename }}" target="_blank">Download Cover Letter</a>
+  {% if job.missing_skills %}
+  <div class="section-block">
+    <h3 class="section-heading">Missing Requirements</h3>
+    <div class="chip-group">
+      {% for s in job.missing_skills %}
+      <span class="skill-chip missing">&times; {{ s }}</span>
+      {% endfor %}
+    </div>
+  </div>
   {% endif %}
-  <div style="margin-top:8px;">
-    <iframe src="/files/{{ pdf_filename }}" style="width:100%; height:360px; border:1px solid #cbd5e1; border-radius:6px;"></iframe>
+
+  <div class="section-block" style="margin-bottom:0;">
+    <h3 class="section-heading">Vacancy Description</h3>
+    <pre class="prose-box">{{ job.description }}</pre>
   </div>
 </div>
-{% endif %}
 
-{% if job.cover_letter %}
-<div style="margin-bottom:12px;">
-  <strong style="font-size:13px;">Cover Letter Preview</strong>
-  <pre class="cover-letter">{{ job.cover_letter }}</pre>
+<!-- TAB 2: Tailored CV (PDF) -->
+<div class="tab-panel" data-tab-panel="cv">
+  {% if pdf_filename %}
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+    <div class="mono" style="font-size:12px; color:var(--text-muted);">{{ pdf_filename }}</div>
+    <div style="display:flex; gap:8px;">
+      <a class="btn btn-primary btn-sm" href="/files/{{ pdf_filename }}" target="_blank">Open PDF in New Tab</a>
+      <a class="btn btn-secondary btn-sm" href="/files/{{ pdf_filename }}" download>Download PDF</a>
+    </div>
+  </div>
+
+  {% if job.profile_summary %}
+  <div class="section-block">
+    <h3 class="section-heading">Tailored Profile Summary (Dynamic Zone)</h3>
+    <div class="prose-box">{{ job.profile_summary }}</div>
+  </div>
+  {% endif %}
+
+  {% if job.prioritized_skills %}
+  <div class="section-block">
+    <h3 class="section-heading">Prioritized Verified Skills</h3>
+    <div class="chip-group">
+      {% for s in job.prioritized_skills %}
+      <span class="skill-chip prioritized">{{ s }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <iframe class="pdf-frame" src="/files/{{ pdf_filename }}" title="Tailored CV PDF Preview"></iframe>
+  {% else %}
+  <div class="empty-state" style="padding:36px 20px;">
+    <h3 class="empty-title">No Tailored CV generated yet</h3>
+    <p class="empty-desc">
+      Click <strong>Score &amp; Tailor (Ollama)</strong> or <strong>Mock Tailor</strong> above to compile an honest ATS-friendly PDF resume from your immutable work history.
+    </p>
+  </div>
+  {% endif %}
 </div>
-{% endif %}
 
-<div>
-  <strong style="font-size:13px;">Vacancy Description</strong>
-  <pre class="cover-letter" style="max-height:220px; overflow:auto;">{{ job.description }}</pre>
+<!-- TAB 3: Cover Letter -->
+<div class="tab-panel" data-tab-panel="cover">
+  {% if job.cover_letter %}
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+    <h3 class="section-heading" style="margin:0;">Personalized Cover Letter</h3>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-secondary btn-sm" type="button" onclick="copyCoverLetter()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span>Copy Text</span>
+      </button>
+      {% if cover_filename %}
+      <a class="btn btn-secondary btn-sm" href="/files/{{ cover_filename }}" download>Download .txt</a>
+      {% endif %}
+    </div>
+  </div>
+  <pre class="prose-box" id="cover-letter-text">{{ job.cover_letter }}</pre>
+  {% else %}
+  <div class="empty-state" style="padding:36px 20px;">
+    <h3 class="empty-title">No Cover Letter generated yet</h3>
+    <p class="empty-desc">
+      Run <strong>Score &amp; Tailor</strong> to generate a grounded cover letter matched to this vacancy's language.
+    </p>
+  </div>
+  {% endif %}
 </div>

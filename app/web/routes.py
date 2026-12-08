@@ -78,6 +78,43 @@ async def dashboard(
             "all_statuses": [s.value for s in JobStatus],
             "sources": list(SCRAPER_REGISTRY.keys()),
             "min_match_score": settings.min_match_score,
+            "chat_model": settings.ollama_chat_model,
+            "embed_model": settings.ollama_embed_model,
+            "sqlite_vec_enabled": db_manager.sqlite_vec_enabled,
+        },
+    )
+
+
+@router.get("/stats", response_class=HTMLResponse)
+async def stats_partial(
+    request: Request,
+    session: AsyncSession = Depends(get_db_session),
+) -> HTMLResponse:
+    repo = JobRepository(session)
+    stats = await repo.stats_by_status()
+    return templates.TemplateResponse(
+        request,
+        "partials/kpi_strip.html",
+        {"stats": stats},
+    )
+
+
+@router.get("/nav", response_class=HTMLResponse)
+async def sidebar_nav_partial(
+    request: Request,
+    status: Optional[str] = Query(default=None),
+    session: AsyncSession = Depends(get_db_session),
+) -> HTMLResponse:
+    repo = JobRepository(session)
+    stats = await repo.stats_by_status()
+    selected = status if status in {s.value for s in JobStatus} else ""
+    return templates.TemplateResponse(
+        request,
+        "partials/sidebar_nav.html",
+        {
+            "stats": stats,
+            "selected_status": selected,
+            "all_statuses": [s.value for s in JobStatus],
         },
     )
 
@@ -138,7 +175,7 @@ async def seed_jobs(
         return RedirectResponse(url="/", status_code=303)
 
     jobs = await repo.list_jobs()
-    return templates.TemplateResponse(
+    response = templates.TemplateResponse(
         request,
         "partials/job_list.html",
         {
@@ -147,6 +184,8 @@ async def seed_jobs(
             "banner": f"Seeded {created_count} new demo vacancies (total: {len(jobs)}).",
         },
     )
+    response.headers["HX-Trigger"] = "refreshStats"
+    return response
 
 
 @router.post("/jobs/scrape", response_class=HTMLResponse)
@@ -179,11 +218,13 @@ async def scrape_jobs(
         return RedirectResponse(url="/", status_code=303)
 
     jobs = await repo.list_jobs()
-    return templates.TemplateResponse(
+    response = templates.TemplateResponse(
         request,
         "partials/job_list.html",
         {"jobs": jobs, "selected_status": "", "banner": banner},
     )
+    response.headers["HX-Trigger"] = "refreshStats"
+    return response
 
 
 @router.post("/jobs/{job_id}/process", response_class=HTMLResponse)
@@ -217,7 +258,7 @@ async def process_job(
             "screenshot_filename": None,
         },
     )
-    response.headers["HX-Trigger"] = "refreshJobs"
+    response.headers["HX-Trigger"] = "refreshJobs, refreshStats"
     return response
 
 
@@ -266,7 +307,7 @@ async def apply_job(
             "screenshot_filename": screenshot_filename,
         },
     )
-    response.headers["HX-Trigger"] = "refreshJobs"
+    response.headers["HX-Trigger"] = "refreshJobs, refreshStats"
     return response
 
 
@@ -291,7 +332,7 @@ async def approve_job(
             "error_message": None,
         },
     )
-    response.headers["HX-Trigger"] = "refreshJobs"
+    response.headers["HX-Trigger"] = "refreshJobs, refreshStats"
     return response
 
 
@@ -316,7 +357,7 @@ async def reject_job(
             "error_message": None,
         },
     )
-    response.headers["HX-Trigger"] = "refreshJobs"
+    response.headers["HX-Trigger"] = "refreshJobs, refreshStats"
     return response
 
 

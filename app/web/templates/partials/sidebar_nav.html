@@ -1,0 +1,28 @@
+{% set status_labels = {
+  'DISCOVERED': 'Discovered',
+  'SCORED': 'Scored',
+  'TAILORED': 'Tailored CV',
+  'APPROVED': 'Approved',
+  'ASSISTED_OPEN': 'Assisted Open',
+  'APPLIED': 'Applied',
+  'FILTERED_OUT': 'Filtered Out'
+} %}
+<div class="nav-section-label">Overview</div>
+<a class="nav-item {% if not selected_status %}active{% endif %}" href="/">
+  <span class="nav-item-left">
+    <span class="status-dot dot-ALL"></span>
+    <span>All Vacancies</span>
+  </span>
+  <span class="nav-count">{{ stats.values() | sum }}</span>
+</a>
+
+<div class="nav-section-label">Pipeline Stages</div>
+{% for st in all_statuses %}
+<a class="nav-item {% if selected_status == st %}active{% endif %}" href="/?status={{ st }}">
+  <span class="nav-item-left">
+    <span class="status-dot dot-{{ st }}"></span>
+    <span>{{ status_labels.get(st, st) }}</span>
+  </span>
+  <span class="nav-count">{{ stats.get(st, 0) }}</span>
+</a>
+{% endfor %}

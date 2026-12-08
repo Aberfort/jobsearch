@@ -1,29 +1,54 @@
 {% if banner %}
-<div class="banner">{{ banner }}</div>
+<div class="alert alert-info">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+  <span>{{ banner }}</span>
+</div>
 {% endif %}
 
 {% if jobs %}
   {% for job in jobs %}
-  <div class="job-row"
-       hx-get="/jobs/{{ job.id }}"
-       hx-target="#job-detail-container"
-       hx-swap="innerHTML">
-    <div>
-      <div class="job-title">{{ job.title }}</div>
-      <div class="job-meta">
-        {{ job.company }} · {{ job.source }}{% if job.location %} · {{ job.location }}{% endif %}{% if job.salary %} · {{ job.salary }}{% endif %}
+  <article class="job-card"
+           data-search="{{ job.title }} {{ job.company }} {{ job.source }} {{ job.location }} {{ job.status }}"
+           onclick="selectJobCard(this)"
+           hx-get="/jobs/{{ job.id }}"
+           hx-target="#job-detail-container"
+           hx-swap="innerHTML">
+    <div class="job-card-main">
+      <div class="job-card-title">{{ job.title }}</div>
+      <div class="job-card-company">
+        <strong>{{ job.company }}</strong>
+        {% if job.location %}
+          <span class="loc-text">&middot; {{ job.location }}</span>
+        {% endif %}
+      </div>
+      <div class="job-card-tags">
+        <span class="source-chip">{{ job.source }}</span>
+        {% if job.salary %}
+          <span class="salary-chip">{{ job.salary }}</span>
+        {% endif %}
+        {% if job.cv_pdf_path %}
+          <span class="source-chip" style="color:var(--accent); border-color:var(--accent-border); background:var(--accent-soft);">PDF Ready</span>
+        {% endif %}
       </div>
     </div>
-    <div style="text-align:right; white-space:nowrap;">
+
+    <div class="job-card-right">
       {% if job.match_score is not none %}
-        <div style="font-weight:700; font-size:13px; margin-bottom:3px;">{{ job.match_score }}/100</div>
+        {% set score_cls = 'score-high' if job.match_score >= 80 else ('score-mid' if job.match_score >= 65 else 'score-low') %}
+        <span class="score-pill {{ score_cls }}">{{ job.match_score }}%</span>
       {% endif %}
       <span class="badge badge-{{ job.status }}">{{ job.status }}</span>
     </div>
-  </div>
+  </article>
   {% endfor %}
 {% else %}
-  <div style="color:var(--muted); font-size:14px; padding:12px 0;">
-    No vacancies found in this view. Click <strong>Seed Demo Jobs</strong> or run <strong>Scrape</strong> above.
+  <div class="empty-state">
+    <div class="empty-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <h3 class="empty-title">No vacancies in this stage</h3>
+    <p class="empty-desc">
+      Use the <strong>Scrape</strong> bar above to fetch live jobs from DOU, Djinni, or Work.ua, or click <strong>Seed Demo</strong> to try the full AI tailoring pipeline.
+    </p>
   </div>
 {% endif %}

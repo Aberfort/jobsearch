@@ -1,0 +1,12 @@
+Dear [Hiring Manager],
+
+As a Senior WordPress Developer with extensive experience in PHP 8+ development and Linux server administration, I am excited to apply for the Backend & Technical Support Engineer role at CloudOps Europe. My career has focused on delivering robust, scalable solutions through PHP development, SQL database optimization, and Linux system management.
+
+At Sharkscode, I led WordPress projects involving PHP 8+ development, REST API integrations, and Linux server configurations (Ubuntu/Debian). My work included TCP/IP networking troubleshooting, Docker deployments, and Nginx optimization to ensure high-performance environments. I also implemented VPN solutions and SSH-based server management, aligning directly with your technical requirements.
+
+My background in database optimization (MySQL/PostgreSQL) and technical SEO, combined with hands-on experience in server configuration and networking, positions me to contribute immediately to your team. I am particularly drawn to this role due to its emphasis on backend stability, performance tuning, and secure infrastructure management.
+
+Thank you for considering my application. I look forward to discussing how my skills can support CloudOps Europe's technical objectives.
+
+Sincerely,
+[Your Name]
