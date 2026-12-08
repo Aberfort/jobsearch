@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.automator.worker import PlaywrightApplyWorker
 from app.config import settings
 from app.db.database import db_manager
 from app.db.repository import JobRepository
@@ -115,6 +116,8 @@ async def job_detail(
             "pdf_filename": Path(job.cv_pdf_path).name if job.cv_pdf_path else None,
             "cover_filename": Path(job.cover_letter_path).name if job.cover_letter_path else None,
             "error_message": None,
+            "apply_message": None,
+            "screenshot_filename": None,
         },
     )
 
@@ -210,6 +213,57 @@ async def process_job(
             "pdf_filename": Path(job.cv_pdf_path).name if job.cv_pdf_path else None,
             "cover_filename": Path(job.cover_letter_path).name if job.cover_letter_path else None,
             "error_message": error_message,
+            "apply_message": None,
+            "screenshot_filename": None,
+        },
+    )
+    response.headers["HX-Trigger"] = "refreshJobs"
+    return response
+
+
+@router.post("/jobs/{job_id}/apply", response_class=HTMLResponse)
+async def apply_job(
+    request: Request,
+    job_id: str,
+    dry_run: bool = Query(default=True),
+    simulate: bool = Query(default=False),
+    session: AsyncSession = Depends(get_db_session),
+) -> HTMLResponse:
+    repo = JobRepository(session)
+    job = await repo.get_job(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    worker = PlaywrightApplyWorker()
+    error_message: Optional[str] = None
+    apply_message: Optional[str] = None
+    screenshot_filename: Optional[str] = None
+
+    try:
+        result = await worker.apply_to_job(
+            job=job,
+            dry_run=dry_run,
+            headless=False,
+            simulate=simulate,
+            keep_open_seconds=15.0 if (dry_run and not simulate) else 0.0,
+        )
+        job = await repo.update_status(job_id, result.status) or job
+        apply_message = result.message
+        if result.screenshot_path:
+            screenshot_filename = Path(result.screenshot_path).name
+    except Exception as exc:
+        error_message = f"Playwright apply failed: {exc}"
+
+    response = templates.TemplateResponse(
+        request,
+        "partials/job_detail.html",
+        {
+            "job": job,
+            "pdf_filename": Path(job.cv_pdf_path).name if job.cv_pdf_path else None,
+            "cover_filename": Path(job.cover_letter_path).name if job.cover_letter_path else None,
+            "error_message": error_message,
+            "apply_message": apply_message,
+            "screenshot_filename": screenshot_filename,
         },
     )
     response.headers["HX-Trigger"] = "refreshJobs"
@@ -278,5 +332,11 @@ async def serve_output_file(filename: str) -> FileResponse:
     if output_root not in target.parents or not target.exists():
         raise HTTPException(status_code=404, detail="File not found")
 
-    media_type = "application/pdf" if target.suffix.lower() == ".pdf" else "text/plain; charset=utf-8"
+    ext = target.suffix.lower()
+    if ext == ".pdf":
+        media_type = "application/pdf"
+    elif ext == ".png":
+        media_type = "image/png"
+    else:
+        media_type = "text/plain; charset=utf-8"
     return FileResponse(path=str(target), media_type=media_type, filename=safe_name)

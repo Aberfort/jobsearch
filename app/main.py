@@ -18,7 +18,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Local Job Hunter & Auto-Responder",
-    version="0.2.0",
+    version="0.3.0",
     lifespan=lifespan,
 )
 app.include_router(web_router)

@@ -44,4 +44,14 @@
    export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib
    uvicorn app.main:app --reload --port 8000
    ```
-   Відкрийте у браузері `http://127.0.0.1:8000` — там можна завантажити демо-вакансії (**Seed Demo Jobs**), запустити скрапінг (**Work.ua / DOU / Djinni**), оцінити й адаптувати резюме (PDF + Cover Letter) та натиснути **Approve & Apply**.
+   Відкрийте у браузері `http://127.0.0.1:8000` — там можна завантажити демо-вакансії (**Seed Demo Jobs**), запустити скрапінг (**Work.ua / DOU / Djinni**), оцінити й адаптувати резюме (PDF + Cover Letter) та натиснути **Approve**.
+
+7. **Авторизація та напівавтоматичний відгук (Фаза 3 — Playwright Persistent Profile):**
+   ```bash
+   # Встановіть Chromium для Playwright (одноразово):
+   .venv/bin/playwright install chromium
+
+   # Відкрийте persistent-браузер, щоб одноразово залогінитись на Djinni / DOU / Work.ua:
+   .venv/bin/python scripts/login_browser.py
+   ```
+   Після цього у дашборді доступні кнопки **Assisted Apply (Dry-Run)** (заповнює форму, прикріплює `cv_<job_id>.pdf`, робить скріншот і зупиняється перед Submit → `ASSISTED_OPEN`) та **Auto-Submit Apply** (відправляє відгук → `APPLIED`).

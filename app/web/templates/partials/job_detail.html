@@ -2,6 +2,15 @@
 <div class="error-box">{{ error_message }}</div>
 {% endif %}
 
+{% if apply_message %}
+<div class="banner">
+  {{ apply_message }}
+  {% if screenshot_filename %}
+    · <a href="/files/{{ screenshot_filename }}" target="_blank">View screenshot</a>
+  {% endif %}
+</div>
+{% endif %}
+
 <div style="display:flex; justify-content:space-between; align-items:start; gap:10px; margin-bottom:10px;">
   <div>
     <h2 style="margin:0 0 4px 0; font-size:17px;">{{ job.title }}</h2>
@@ -31,7 +40,20 @@
           hx-post="/jobs/{{ job.id }}/approve"
           hx-target="#job-detail-container"
           hx-swap="innerHTML">
-    Approve &amp; Apply
+    Approve
+  </button>
+  <button class="btn btn-primary btn-sm"
+          hx-post="/jobs/{{ job.id }}/apply?dry_run=true"
+          hx-target="#job-detail-container"
+          hx-swap="innerHTML">
+    Assisted Apply (Dry-Run)
+  </button>
+  <button class="btn btn-success btn-sm"
+          hx-post="/jobs/{{ job.id }}/apply?dry_run=false"
+          hx-confirm="Submit this application automatically via Playwright?"
+          hx-target="#job-detail-container"
+          hx-swap="innerHTML">
+    Auto-Submit Apply
   </button>
   <button class="btn btn-danger btn-sm"
           hx-post="/jobs/{{ job.id }}/reject"
