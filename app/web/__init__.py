@@ -1,1 +1,5 @@
-"""Local web dashboard (Phase 2/3): FastAPI + Jinja2 + HTMX review and approval UI."""
+from __future__ import annotations
+
+from app.web.routes import router
+
+__all__ = ["router"]

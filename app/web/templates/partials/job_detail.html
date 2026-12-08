@@ -1,0 +1,94 @@
+{% if error_message %}
+<div class="error-box">{{ error_message }}</div>
+{% endif %}
+
+<div style="display:flex; justify-content:space-between; align-items:start; gap:10px; margin-bottom:10px;">
+  <div>
+    <h2 style="margin:0 0 4px 0; font-size:17px;">{{ job.title }}</h2>
+    <div class="job-meta">
+      <strong>{{ job.company }}</strong> · {{ job.source }} · {{ job.location }}
+      {% if job.salary %} · {{ job.salary }}{% endif %}
+      · <a href="{{ job.url }}" target="_blank" rel="noopener">Open original</a>
+    </div>
+  </div>
+  <span class="badge badge-{{ job.status }}">{{ job.status }}</span>
+</div>
+
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+  <button class="btn btn-primary btn-sm"
+          hx-post="/jobs/{{ job.id }}/process"
+          hx-target="#job-detail-container"
+          hx-swap="innerHTML">
+    Score &amp; Tailor (Ollama)
+  </button>
+  <button class="btn btn-light btn-sm"
+          hx-post="/jobs/{{ job.id }}/process?mock=true"
+          hx-target="#job-detail-container"
+          hx-swap="innerHTML">
+    Score &amp; Tailor (Mock)
+  </button>
+  <button class="btn btn-success btn-sm"
+          hx-post="/jobs/{{ job.id }}/approve"
+          hx-target="#job-detail-container"
+          hx-swap="innerHTML">
+    Approve &amp; Apply
+  </button>
+  <button class="btn btn-danger btn-sm"
+          hx-post="/jobs/{{ job.id }}/reject"
+          hx-target="#job-detail-container"
+          hx-swap="innerHTML">
+    Reject
+  </button>
+</div>
+
+{% if job.filter_reason %}
+<div class="error-box"><strong>Filtered out:</strong> {{ job.filter_reason }}</div>
+{% endif %}
+
+{% if job.match_score is not none %}
+<div style="margin-bottom:12px;">
+  <strong>Match Score:</strong> {{ job.match_score }}/100
+  {% if job.vector_similarity is not none %}
+    · <span class="job-meta">Vector similarity: {{ "%.3f"|format(job.vector_similarity) }}</span>
+  {% endif %}
+  {% if job.reasoning %}
+    <p style="margin:6px 0; font-size:13px;">{{ job.reasoning }}</p>
+  {% endif %}
+  {% if job.matched_skills %}
+    <div style="margin-top:6px;">
+      <strong style="font-size:12px;">Matched Skills:</strong><br/>
+      {% for s in job.matched_skills %}<span class="pill">{{ s }}</span>{% endfor %}
+    </div>
+  {% endif %}
+  {% if job.missing_skills %}
+    <div style="margin-top:6px;">
+      <strong style="font-size:12px;">Missing Skills:</strong><br/>
+      {% for s in job.missing_skills %}<span class="pill" style="background:#fef2f2; border-color:#fecaca;">{{ s }}</span>{% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if pdf_filename %}
+<div style="margin-bottom:12px;">
+  <a class="btn btn-primary btn-sm" href="/files/{{ pdf_filename }}" target="_blank">Open Tailored CV (PDF)</a>
+  {% if cover_filename %}
+  <a class="btn btn-light btn-sm" href="/files/{{ cover_filename }}" target="_blank">Download Cover Letter</a>
+  {% endif %}
+  <div style="margin-top:8px;">
+    <iframe src="/files/{{ pdf_filename }}" style="width:100%; height:360px; border:1px solid #cbd5e1; border-radius:6px;"></iframe>
+  </div>
+</div>
+{% endif %}
+
+{% if job.cover_letter %}
+<div style="margin-bottom:12px;">
+  <strong style="font-size:13px;">Cover Letter Preview</strong>
+  <pre class="cover-letter">{{ job.cover_letter }}</pre>
+</div>
+{% endif %}
+
+<div>
+  <strong style="font-size:13px;">Vacancy Description</strong>
+  <pre class="cover-letter" style="max-height:220px; overflow:auto;">{{ job.description }}</pre>
+</div>

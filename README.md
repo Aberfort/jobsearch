@@ -38,3 +38,10 @@
    # Повний цикл із локальною Ollama (bge-m3 + qwen3:8b):
    python scripts/test_phase1.py
    ```
+
+6. **Запустіть локальний веб-дашборд (Фаза 2 — FastAPI + HTMX + SQLite):**
+   ```bash
+   export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib
+   uvicorn app.main:app --reload --port 8000
+   ```
+   Відкрийте у браузері `http://127.0.0.1:8000` — там можна завантажити демо-вакансії (**Seed Demo Jobs**), запустити скрапінг (**Work.ua / DOU / Djinni**), оцінити й адаптувати резюме (PDF + Cover Letter) та натиснути **Approve & Apply**.

@@ -1,0 +1,29 @@
+{% if banner %}
+<div class="banner">{{ banner }}</div>
+{% endif %}
+
+{% if jobs %}
+  {% for job in jobs %}
+  <div class="job-row"
+       hx-get="/jobs/{{ job.id }}"
+       hx-target="#job-detail-container"
+       hx-swap="innerHTML">
+    <div>
+      <div class="job-title">{{ job.title }}</div>
+      <div class="job-meta">
+        {{ job.company }} · {{ job.source }}{% if job.location %} · {{ job.location }}{% endif %}{% if job.salary %} · {{ job.salary }}{% endif %}
+      </div>
+    </div>
+    <div style="text-align:right; white-space:nowrap;">
+      {% if job.match_score is not none %}
+        <div style="font-weight:700; font-size:13px; margin-bottom:3px;">{{ job.match_score }}/100</div>
+      {% endif %}
+      <span class="badge badge-{{ job.status }}">{{ job.status }}</span>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div style="color:var(--muted); font-size:14px; padding:12px 0;">
+    No vacancies found in this view. Click <strong>Seed Demo Jobs</strong> or run <strong>Scrape</strong> above.
+  </div>
+{% endif %}

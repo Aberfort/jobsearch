@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -13,8 +13,8 @@ class WorkExperience(BaseModel):
 
     company: str
     role: str
-    start_date: str
-    end_date: str
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
     location: str = ""
     verified_highlights: List[str] = Field(default_factory=list)
 
@@ -24,8 +24,8 @@ class Education(BaseModel):
 
     institution: str
     degree: str
-    start_year: int
-    end_year: int
+    start_year: Optional[Union[int, str]] = None
+    end_year: Optional[Union[int, str]] = None
 
 
 class LanguageSkill(BaseModel):
@@ -69,6 +69,8 @@ class Preferences(BaseModel):
     target_roles: List[str] = Field(default_factory=list)
     excluded_keywords: List[str] = Field(default_factory=list)
     preferred_languages: List[str] = Field(default_factory=lambda: ["uk", "en"])
+    employment_preferences: List[str] = Field(default_factory=list)
+    professional_positioning: List[str] = Field(default_factory=list)
 
 
 class MasterProfile(BaseModel):

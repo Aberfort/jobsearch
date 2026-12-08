@@ -1,34 +1,78 @@
 {
   "immutable_history": {
-    "full_name": "Ім'я Прізвище",
-    "location": "Полтава, Україна (готовий до віддаленої роботи / релокації)",
-    "email": "your.email@example.com",
-    "phone": "+380 XX XXX XX XX",
+    "full_name": "Serhii Vasyliev",
+    "location": "Полтава, Україна (віддалена робота / готовність до релокації)",
+    "email": "s.vasilyev12@gmail.com",
+    "phone": "0960092390",
     "links": {
-      "github": "https://github.com/username",
-      "linkedin": "https://www.linkedin.com/in/username/"
+      "github": "https://github.com/Aberfort",
+      "linkedin": "https://www.linkedin.com/in/wpvasser/",
+      "wordpress_plugin": "https://wordpress.org/plugins/content-signal-seo-content-audit/",
+      "product": "https://getcontentsignal.com/"
     },
     "work_experience": [
       {
-        "company": "Назва компанії або ФОП",
-        "role": "WordPress / PHP Developer",
-        "start_date": "2021-03",
-        "end_date": "Present",
-        "location": "Remote / Полтава",
+        "company": "Sharkscode",
+        "role": "Senior WordPress Developer",
+        "start_date": "2024-08",
+        "end_date": "2026-08",
+        "location": "Remote",
         "verified_highlights": [
-          "Розробка та підтримка вебпроєктів на PHP 8+, WordPress (custom themes/plugins, WooCommerce).",
-          "Інтеграція зовнішніх сервісів, CRM/ERP та платіжних шлюзів через REST API та Webhooks.",
-          "Проєктування та оптимізація SQL-запитів (MySQL/MariaDB), налаштування кешування та резервного копіювання.",
-          "Адміністрування Linux-серверів (Nginx/Apache, SSH, Docker), діагностика збоїв і мережевих підключень."
+          "Розробка та підтримка WordPress-проєктів.",
+          "Створення кастомних тем, плагінів та функціональності на PHP.",
+          "Робота з ACF, Custom Post Types, таксономіями, Gutenberg.",
+          "Інтеграція сторонніх API та автоматизація бізнес-процесів.",
+          "Оптимізація продуктивності, Core Web Vitals та технічного SEO.",
+          "Рефакторинг legacy-коду та підтримка існуючих проєктів."
+        ]
+      },
+      {
+        "company": "White Label",
+        "role": "WordPress Developer",
+        "start_date": null,
+        "end_date": null,
+        "location": "Remote",
+        "verified_highlights": [
+          "Розробка WordPress-сайтів з нуля.",
+          "Створення кастомних тем та реалізація дизайнів.",
+          "Розробка функціональності відповідно до вимог клієнтів.",
+          "Підтримка та вдосконалення вебпроєктів."
+        ]
+      },
+      {
+        "company": "Intellectsoft",
+        "role": "WordPress Developer",
+        "start_date": null,
+        "end_date": null,
+        "location": "Remote",
+        "verified_highlights": [
+          "Розробка та підтримка корпоративного вебсайту.",
+          "Створення маркетингових сторінок та landing pages.",
+          "Реалізація frontend-функціональності.",
+          "Підтримка та оптимізація вебресурсів."
+        ]
+      },
+      {
+        "company": "Boosta",
+        "role": "WordPress Developer",
+        "start_date": null,
+        "end_date": null,
+        "location": "Remote",
+        "verified_highlights": [
+          "Технічна оптимізація WordPress-проєктів.",
+          "Робота з SEO та продуктивністю сайтів.",
+          "Розробка та підтримка WordPress-плагінів.",
+          "Інтеграція контактних форм зі Slack.",
+          "Моніторинг працездатності WordPress-функціональності."
         ]
       }
     ],
     "education": [
       {
-        "institution": "Навчальний заклад",
-        "degree": "Бакалавр / Магістр (спеціальність)",
-        "start_year": 2016,
-        "end_year": 2020
+        "institution": "Полтавський національний технічний університет імені Юрія Кондратюка",
+        "degree": "Спеціаліст, Комп'ютерна інженерія",
+        "start_year": "2010",
+        "end_year": "2015"
       }
     ],
     "languages": [
@@ -38,7 +82,7 @@
       },
       {
         "language": "Англійська",
-        "level": "Intermediate (B1) — технічна документація"
+        "level": "Intermediate (B1), читання технічної документації; розмовну англійську потрібно вдосконалювати"
       }
     ]
   },
@@ -46,32 +90,72 @@
     "backend_and_web": [
       "PHP 8+",
       "WordPress",
-      "WooCommerce",
-      "REST API",
-      "SQL / MySQL / PostgreSQL / MariaDB",
-      "HTML5 / CSS3",
-      "JavaScript"
+      "Custom WordPress Themes",
+      "Custom WordPress Plugins",
+      "WooCommerce Customization",
+      "Advanced Custom Fields (ACF / ACF Pro)",
+      "Custom Post Types",
+      "Custom Taxonomies",
+      "WordPress Hooks & Filters",
+      "WordPress REST API",
+      "Gutenberg Development",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "SCSS",
+      "Tailwind CSS",
+      "React",
+      "Laravel",
+      "MySQL",
+      "SQL",
+      "PostgreSQL",
+      "Third-party API Integrations",
+      "Webhooks",
+      "LLM API Integration"
     ],
     "infrastructure_and_networking": [
-      "Linux (Ubuntu/Debian, CLI, SSH)",
-      "Docker / Docker Compose",
-      "Nginx / Apache",
-      "LAN / Wi-Fi, TCP/IP, DNS, DHCP, VPN",
-      "MikroTik / мережеве обладнання",
-      "Git"
+      "Linux",
+      "Ubuntu / Debian",
+      "Command Line Interface",
+      "SSH",
+      "Docker",
+      "Docker Compose",
+      "Nginx",
+      "Apache",
+      "Git",
+      "CI/CD",
+      "Server Configuration",
+      "Database Optimization",
+      "Caching",
+      "Backup Configuration",
+      "TCP/IP",
+      "DNS",
+      "DHCP",
+      "VPN"
     ],
     "operations_and_tools": [
-      "Інтеграція CRM / ERP систем",
-      "Excel / Google Sheets / CSV",
-      "Апаратна та програмна діагностика ПК",
-      "Технічна документація"
+      "CRM / ERP Integrations",
+      "REST API Integrations",
+      "Technical SEO",
+      "Core Web Vitals",
+      "Google PageSpeed Insights",
+      "Performance Optimization",
+      "Legacy Code Debugging",
+      "Excel / Google Sheets",
+      "CSV Data Processing",
+      "Technical Documentation",
+      "GitHub",
+      "AI / LLM Integrations"
     ]
   },
   "preferences": {
     "target_roles": [
-      "PHP / WordPress Developer",
+      "Senior WordPress Developer",
+      "PHP Developer",
+      "Backend Developer",
       "Backend / Integration Engineer",
-      "System / Network Administrator",
+      "WordPress Technical Consultant",
+      "System Administrator",
       "Technical Support Engineer"
     ],
     "excluded_keywords": [
@@ -83,6 +167,19 @@
     "preferred_languages": [
       "uk",
       "en"
+    ],
+    "employment_preferences": [
+      "Remote",
+      "Full-time",
+      "Contract",
+      "International teams"
+    ],
+    "professional_positioning": [
+      "Senior WordPress / PHP Developer",
+      "10+ years of web development experience",
+      "Custom WordPress architecture",
+      "Backend development and integrations",
+      "Technical SEO and performance engineering"
     ]
   }
 }

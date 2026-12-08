@@ -87,7 +87,8 @@ class TestPhase1Core(unittest.TestCase):
             for exp in profile.immutable_history.work_experience:
                 self.assertIn(exp.role, html)
                 self.assertIn(exp.company, html)
-                self.assertIn(exp.start_date, html)
+                if exp.start_date:
+                    self.assertIn(exp.start_date, html)
             self.assertIn(tailored.profile_summary, html)
 
 
